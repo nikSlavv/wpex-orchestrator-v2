@@ -1,0 +1,32 @@
+# Patch per ingress locale - senza TLS e con host localhost
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wpex-ingress
+  namespace: wpex
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: wpex-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - localhost
+  rules:
+  - host: localhost
+
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 3000

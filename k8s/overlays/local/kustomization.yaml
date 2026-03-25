@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - redirect-middleware.yaml
+
+namespace: wpex
+
+# Override immagini per ambiente locale
+images:
+  - name: node:20-alpine
+    newName: wpex-frontend
+    newTag: local
+  - name: python:3.11-slim
+    newName: wpex-backend
+    newTag: local
+
+# Patch per ingress locale (localhost, no TLS, traefik) e persistenza DB
+patches:
+  - path: ingress-patch.yaml
+  - path: db-patch.yaml
+
+
+secretGenerator:
+  - name: wpex-secrets
+    envs:
+      - secrets.env
+    type: Opaque

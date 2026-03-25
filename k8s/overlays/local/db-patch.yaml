@@ -1,0 +1,15 @@
+# Patch per database locale - rimpiazza completamente il PVC con un hostPath
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wpex-db
+  namespace: wpex
+spec:
+  template:
+    spec:
+      volumes:
+        - name: db-data
+          $patch: replace
+          hostPath:
+            path: /home/nicolo.galiotto/Documenti/wpex-orchestrator/postgres_data
+            type: DirectoryOrCreate
